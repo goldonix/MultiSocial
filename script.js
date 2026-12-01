@@ -1,76 +1,178 @@
 
-// MULTISOCIAL - JavaScript
+/* =================================
+   MULTISOCIAL - NEON EDITION
+   Version 1.0.0
+================================= */
 
-// Création d'une notification
+const toast = document.getElementById("toast");
+
+let toastTimer;
+
 function showMessage(message) {
-  let toast = document.querySelector(".toast");
-
-  if (!toast) {
-    toast = document.createElement("div");
-    toast.className = "toast";
-    document.body.appendChild(toast);
-  }
-
   toast.textContent = message;
   toast.classList.add("visible");
 
-  clearTimeout(window.toastTimer);
+  clearTimeout(toastTimer);
 
-  window.toastTimer = setTimeout(() => {
+  toastTimer = setTimeout(() => {
     toast.classList.remove("visible");
-  }, 2500);
+  }, 2800);
 }
 
-// Navigation
-const menuLinks = document.querySelectorAll("nav a");
+/* DATE */
 
-menuLinks.forEach(link => {
+function updateDate() {
+  const dateElement = document.getElementById("currentDate");
+
+  dateElement.textContent = new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(new Date());
+}
+
+updateDate();
+
+/* NAVIGATION */
+
+const navigationLinks = document.querySelectorAll(".nav-link");
+const pages = document.querySelectorAll(".page-section");
+const currentPage = document.getElementById("currentPage");
+
+function navigateTo(pageName) {
+  const target = document.getElementById(pageName);
+
+  if (!target) return;
+
+  pages.forEach(page => {
+    page.classList.remove("active-page");
+  });
+
+  target.classList.add("active-page");
+
+  navigationLinks.forEach(link => {
+    link.classList.toggle(
+      "active",
+      link.dataset.page === pageName
+    );
+  });
+
+  currentPage.textContent =
+    navigationLinks.length
+      ? document.querySelector(
+          `.nav-link[data-page="${pageName}"]`
+        )?.textContent.trim() || "Accueil"
+      : "Accueil";
+
+  document.querySelector(".sidebar").classList.remove("open");
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+navigationLinks.forEach(link => {
   link.addEventListener("click", event => {
     event.preventDefault();
 
-    menuLinks.forEach(item => {
-      item.classList.remove("active");
-    });
+    const pageName = link.dataset.page;
 
-    link.classList.add("active");
+    navigateTo(pageName);
 
-    showMessage("Section : " + link.textContent.trim());
+    history.replaceState(null, "", "#" + pageName);
   });
 });
 
-// Recherche des réseaux
-const search = document.querySelector('input[type="search"]');
-const networks = document.querySelectorAll(".network");
+/* RESEAUX */
 
-search.addEventListener("input", () => {
-  const value = search.value.toLowerCase();
+const networksGrid = document.getElementById("networksGrid");
+const allNetworks = document.getElementById("allNetworks");
 
-  networks.forEach(network => {
-    const name = network.textContent.toLowerCase();
+allNetworks.innerHTML = networksGrid.innerHTML;
 
-    network.style.display = name.includes(value)
-      ? "block"
+function handleNetworkClick(event) {
+  const button = event.target.closest(".network-button");
+
+  if (!button) return;
+
+  const card = button.closest(".network-card");
+  const name = card.querySelector("h3").textContent;
+
+  showMessage(
+    name + " : intégration réelle à configurer prochainement."
+  );
+}
+
+networksGrid.addEventListener("click", handleNetworkClick);
+allNetworks.addEventListener("click", handleNetworkClick);
+
+/* RECHERCHE */
+
+const searchInput = document.getElementById("searchInput");
+
+searchInput.addEventListener("input", () => {
+  const search = searchInput.value
+    .trim()
+    .toLowerCase();
+
+  const cards = document.querySelectorAll(".network-card");
+
+  cards.forEach(card => {
+    const name = card.dataset.name.toLowerCase();
+
+    card.style.display = name.includes(search)
+      ? ""
       : "none";
   });
-});
 
-// Clic sur les réseaux sociaux
-networks.forEach(network => {
-  network.addEventListener("click", () => {
-    const name = network.textContent.trim();
-
-    showMessage(
-      name + " : connexion à configurer prochainement !"
-    );
-  });
-});
-
-// Raccourci Ctrl + K
-document.addEventListener("keydown", event => {
-  if ((event.ctrlKey || event.metaKey) && event.key === "k") {
-    event.preventDefault();
-    search.focus();
+  if (search) {
+    navigateTo("reseaux");
   }
 });
 
-console.log("MultiSocial est prêt !");
+/* RACCOURCI CTRL + K */
+
+document.addEventListener("keydown", event => {
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    event.key.toLowerCase() === "k"
+  ) {
+    event.preventDefault();
+    searchInput.focus();
+  }
+});
+
+/* MENU MOBILE */
+
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.querySelector(".sidebar");
+
+menuToggle.addEventListener("click", () => {
+  sidebar.classList.toggle("open");
+});
+
+/* NOTIFICATIONS */
+
+document.getElementById("notificationButton")
+  .addEventListener("click", () => {
+    navigateTo("notifications");
+    history.replaceState(null, "", "#notifications");
+  });
+
+/* BOUTON PRO */
+
+document.getElementById("proButton")
+  .addEventListener("click", () => {
+    showMessage("Les fonctionnalités Pro arrivent bientôt !");
+  });
+
+/* CHARGEMENT INITIAL */
+
+const initialPage = window.location.hash
+  .replace("#", "");
+
+if (document.getElementById(initialPage)) {
+  navigateTo(initialPage);
+} else {
+  navigateTo("accueil");
+}
+
+console.log("MultiSocial Neon Edition : démarré !");
