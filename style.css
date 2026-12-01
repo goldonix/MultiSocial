@@ -212,3 +212,24 @@ header input:focus {
     flex-wrap: wrap;
   }
 }
+
+.toast {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background: linear-gradient(135deg, #772cff, #2456db);
+  color: white;
+  padding: 16px 24px;
+  border-radius: 12px;
+  opacity: 0;
+  transform: translateY(15px);
+  transition: 0.3s;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
