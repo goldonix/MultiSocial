@@ -7,10 +7,10 @@ const SUPABASE_KEY = "sb_publishable_FUYxT2BybyhKCC-CcQRcfQ_7WxgMGxK";
 
 let supabaseClient = null;
 
-if (
+ if (
   window.supabase &&
   SUPABASE_URL.startsWith("https://") &&
-  SUPABASE_KEY !== "sb_publishable_FUYxT2BybyhKCC-CcQRcfQ_7WxgMGxK"
+  SUPABASE_KEY.startsWith("sb_publishable_")
 ) {
   supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
