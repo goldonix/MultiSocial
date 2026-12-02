@@ -2,7 +2,7 @@
    CONFIGURATION SUPABASE
 ===================================== */
 
-const SUPABASE_URL = "https://xwoggnqcgaqvywzbqtem.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://xwoggnqcgaqvywzbqtem.supabase.co";
 const SUPABASE_KEY = "sb_publishable_FUYxT2BybyhKCC-CcQRcfQ_7WxgMGxK";
 
 let supabaseClient = null;
