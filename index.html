@@ -219,7 +219,23 @@
       <button id="authLogout" class="secondary-button" hidden>Se déconnecter</button>
     </div>
   </div>
+<section id="profilePanel" class="profile-panel" hidden>
+  <div class="profile-box">
+    <h2>Mon profil</h2>
 
+    <label for="profileUsername">Mon pseudo</label>
+    <input id="profileUsername" type="text" placeholder="Ton pseudo" maxlength="30">
+
+    <label for="profileAvatarUrl">URL de ma photo</label>
+    <input id="profileAvatarUrl" type="url" placeholder="https://exemple.com/photo.png">
+
+    <button id="saveProfile" class="primary-button">
+      Enregistrer mon profil
+    </button>
+
+    <p id="profileFeedback" role="status"></p>
+  </div>
+</section>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 </body>
