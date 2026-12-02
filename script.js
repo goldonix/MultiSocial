@@ -208,7 +208,8 @@ function closeAuth() {
   authPanel.hidden = true;
 }
 
-$("#authButton").addEventListener("click", openAuth);
+const authButton = $("#authButton");
+if (authButton) authButton.addEventListener("click", openAuth);
 $("#topAvatar").addEventListener("click", openAuth);
 $("#profileMenu").addEventListener("click", openAuth);
 $("#settingsAuth").addEventListener("click", openAuth);
