@@ -802,6 +802,98 @@ textarea:focus, input:focus {
   box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
   transform: translateY(-2px);
 }
+/* =====================================
+   PAGE PROFIL MULTISOCIAL
+===================================== */
+
+.profile-panel {
+  width: 100%;
+  margin: 30px auto;
+}
+
+.profile-box {
+  max-width: 650px;
+  padding: 30px;
+  background: linear-gradient(145deg, #17102b, #0d0918);
+  border: 1px solid #8b5cf6;
+  border-radius: 20px;
+  box-shadow: 0 0 25px rgba(139, 92, 246, 0.2);
+}
+
+.profile-box h2 {
+  color: #c4a5ff;
+  font-size: 26px;
+  margin-bottom: 25px;
+}
+
+.profile-box label {
+  display: block;
+  color: #ddd0ff;
+  margin: 18px 0 8px;
+  font-weight: 600;
+}
+
+.profile-box input {
+  width: 100%;
+  padding: 14px;
+  color: white;
+  background: #090614;
+  border: 1px solid #49316d;
+  border-radius: 10px;
+  outline: none;
+}
+
+.profile-box input:focus {
+  border-color: #a855f7;
+  box-shadow: 0 0 12px #8b5cf655;
+}
+
+.profile-box button {
+  width: 100%;
+  margin-top: 25px;
+  padding: 15px;
+  color: white;
+  font-weight: bold;
+  background: linear-gradient(90deg, #7c3aed, #a855f7);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.profile-box button:hover {
+  box-shadow: 0 0 20px #a855f788;
+  transform: translateY(-2px);
+}
+
+#profileFeedback {
+  color: #c4a5ff;
+  margin-top: 15px;
+}
+
+/* Réseaux sociaux */
+
+.profile-networks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.profile-network {
+  padding: 18px;
+  text-align: center;
+  background: #1b1530;
+  border: 1px solid #49316d;
+  border-radius: 14px;
+  color: white;
+  transition: 0.2s;
+}
+
+.profile-network:hover {
+  border-color: #a855f7;
+  box-shadow: 0 0 15px #8b5cf655;
+  transform: translateY(-3px);
+}
 
 #profileFeedback {
   color: #c9a5ff;
