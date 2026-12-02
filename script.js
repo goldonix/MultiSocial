@@ -242,16 +242,8 @@ $$(".auth-mode").forEach((button) => {
    AFFICHAGE DU COMPTE
 ===================================== */
 
-function updateProfile(user) {
+async function updateProfile(user) {
   const connected = Boolean(user);
-
-  const name = connected
-    ? user.email
-    : "Mon compte";
-
-  const initial = connected
-    ? user.email.charAt(0).toUpperCase()
-    : "U";
 
   const profileName = $("#profileName");
   const profileStatus = $("#profileStatus");
@@ -259,34 +251,49 @@ function updateProfile(user) {
   const topAvatar = $("#topAvatar");
   const settingsAccount = $("#settingsAccount");
   const authButton = $("#authButton");
+  const profilePanel = $("#profilePanel");
 
-  if (profileName) profileName.textContent = name;
-
-  if (profileStatus) {
-    profileStatus.textContent = connected
-      ? "Connecté"
-      : "Non connecté";
+  if (!connected) {
+    if (profileName) profileName.textContent = "Mon compte";
+    if (profileStatus) profileStatus.textContent = "Non connecté";
+    if (profileAvatar) profileAvatar.textContent = "U";
+    if (topAvatar) topAvatar.textContent = "U";
+    if (settingsAccount) settingsAccount.textContent = "Tu n'es pas connecté.";
+    if (authLogout) authLogout.hidden = true;
+    if (authForm) authForm.hidden = false;
+    if (authButton) authButton.textContent = "Connexion";
+    if (profilePanel) profilePanel.hidden = true;
+    return;
   }
 
-  if (profileAvatar) profileAvatar.textContent = initial;
-  if (topAvatar) topAvatar.textContent = initial;
+  if (profileName) profileName.textContent = user.email;
+  if (profileStatus) profileStatus.textContent = "Connecté";
+  if (settingsAccount) settingsAccount.textContent = "Connecté avec : " + user.email;
+  if (authLogout) authLogout.hidden = false;
+  if (authForm) authForm.hidden = true;
+  if (authButton) authButton.textContent = "Mon compte";
+  if (profilePanel) profilePanel.hidden = false;
 
-  if (settingsAccount) {
-    settingsAccount.textContent = connected
-      ? "Connecté avec : " + user.email
-      : "Tu n'es pas connecté.";
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("username, avatar_url")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Erreur profil :", error.message);
+    return;
   }
 
-  if (authLogout) authLogout.hidden = !connected;
-  if (authForm) authForm.hidden = connected;
+  const username = data?.username || user.email;
+  if (profileName) profileName.textContent = username;
 
-  if (authButton) {
-    authButton.textContent = connected
-      ? "Mon compte"
-      : "Connexion";
-  }
+  const usernameInput = $("#profileUsername");
+  const avatarInput = $("#profileAvatarUrl");
+
+  if (usernameInput) usernameInput.value = data?.username || "";
+  if (avatarInput) avatarInput.value = data?.avatar_url || "";
 }
-
 /* =====================================
    INSCRIPTION ET CONNEXION
 ===================================== */
@@ -355,7 +362,44 @@ authForm.addEventListener("submit", async (event) => {
       authMode === "login" ? "Se connecter" : "Créer mon compte";
   }
 });
+/* =====================================
+   ENREGISTREMENT DU PROFIL
+===================================== */
 
+$("#saveProfile").addEventListener("click", async () => {
+  const { data: sessionData } = await supabaseClient.auth.getSession();
+  const user = sessionData.session?.user;
+
+  if (!user) {
+    $("#profileFeedback").textContent = "Connecte-toi d'abord.";
+    return;
+  }
+
+  const username = $("#profileUsername").value.trim();
+  const avatarUrl = $("#profileAvatarUrl").value.trim();
+
+  if (!username) {
+    $("#profileFeedback").textContent = "Entre un pseudo.";
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("profiles")
+    .update({
+      username: username,
+      avatar_url: avatarUrl || null
+    })
+    .eq("id", user.id);
+
+  if (error) {
+    $("#profileFeedback").textContent = error.message;
+    return;
+  }
+
+  $("#profileName").textContent = username;
+  $("#profileFeedback").textContent = "Profil enregistré !";
+  showMessage("Ton profil a été mis à jour !");
+});
 /* =====================================
    DECONNEXION
 ===================================== */
