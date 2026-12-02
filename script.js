@@ -1,11 +1,29 @@
-
 /* =================================
    MULTISOCIAL - NEON EDITION
-   Version 1.0.0
+   Version 2.0.0 - Supabase
 ================================= */
 
-const toast = document.getElementById("toast");
+/* CONFIGURATION SUPABASE */
 
+const SUPABASE_URL = "COLLE_TON_API_URL_ICI";
+const SUPABASE_KEY = "COLLE_TA_PUBLISHABLE_KEY_ICI";
+
+let supabaseClient = null;
+
+if (
+  window.supabase &&
+  SUPABASE_URL !== "COLLE_TON_API_URL_ICI" &&
+  SUPABASE_KEY !== "COLLE_TA_PUBLISHABLE_KEY_ICI"
+) {
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+}
+
+/* NOTIFICATIONS */
+
+const toast = document.getElementById("toast");
 let toastTimer;
 
 function showMessage(message) {
@@ -58,11 +76,9 @@ function navigateTo(pageName) {
   });
 
   currentPage.textContent =
-    navigationLinks.length
-      ? document.querySelector(
-          `.nav-link[data-page="${pageName}"]`
-        )?.textContent.trim() || "Accueil"
-      : "Accueil";
+    document.querySelector(
+      `.nav-link[data-page="${pageName}"]`
+    )?.textContent.trim() || "Accueil";
 
   document.querySelector(".sidebar").classList.remove("open");
 
@@ -76,7 +92,6 @@ navigationLinks.forEach(link => {
     const pageName = link.dataset.page;
 
     navigateTo(pageName);
-
     history.replaceState(null, "", "#" + pageName);
   });
 });
@@ -109,18 +124,13 @@ allNetworks.addEventListener("click", handleNetworkClick);
 const searchInput = document.getElementById("searchInput");
 
 searchInput.addEventListener("input", () => {
-  const search = searchInput.value
-    .trim()
-    .toLowerCase();
-
+  const search = searchInput.value.trim().toLowerCase();
   const cards = document.querySelectorAll(".network-card");
 
   cards.forEach(card => {
     const name = card.dataset.name.toLowerCase();
 
-    card.style.display = name.includes(search)
-      ? ""
-      : "none";
+    card.style.display = name.includes(search) ? "" : "none";
   });
 
   if (search) {
@@ -164,10 +174,224 @@ document.getElementById("proButton")
     showMessage("Les fonctionnalités Pro arrivent bientôt !");
   });
 
+/* COMPTE UTILISATEUR */
+
+const authPanel = document.getElementById("authPanel");
+const authButton = document.getElementById("authButton");
+const authClose = document.getElementById("authClose");
+const authForm = document.getElementById("authForm");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authSubmit = document.getElementById("authSubmit");
+const authFeedback = document.getElementById("authFeedback");
+const authLogout = document.getElementById("authLogout");
+const authModes = document.querySelectorAll(".auth-mode");
+
+const profileName = document.getElementById("profileName");
+const profileStatus = document.getElementById("profileStatus");
+const profileAvatar = document.getElementById("profileAvatar");
+
+let authMode = "login";
+let currentUser = null;
+
+function openAuthPanel() {
+  authPanel.hidden = false;
+}
+
+function closeAuthPanel() {
+  authPanel.hidden = true;
+}
+
+authButton.addEventListener("click", () => {
+  openAuthPanel();
+});
+
+authClose.addEventListener("click", closeAuthPanel);
+
+authPanel.addEventListener("click", event => {
+  if (event.target === authPanel) {
+    closeAuthPanel();
+  }
+});
+
+function setAuthMode(mode) {
+  authMode = mode;
+
+  authModes.forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.mode === mode
+    );
+  });
+
+  authFeedback.textContent = "";
+
+  authForm.hidden = false;
+  authModes.forEach(button => button.hidden = false);
+  authLogout.hidden = true;
+
+  if (mode === "login") {
+    authSubmit.textContent = "Se connecter";
+    authPassword.autocomplete = "current-password";
+  } else {
+    authSubmit.textContent = "Créer mon compte";
+    authPassword.autocomplete = "new-password";
+  }
+}
+
+authModes.forEach(button => {
+  button.addEventListener("click", () => {
+    setAuthMode(button.dataset.mode);
+  });
+});
+
+function updateUserInterface(user) {
+  currentUser = user;
+
+  if (user) {
+    const email = user.email || "Utilisateur";
+
+    profileName.textContent = email;
+    profileStatus.textContent = "Connecté";
+    profileAvatar.textContent = email.charAt(0).toUpperCase();
+
+    authButton.textContent = "Mon compte";
+    authFeedback.textContent = "Connecté avec : " + email;
+
+    authForm.hidden = true;
+    authModes.forEach(button => button.hidden = true);
+    authLogout.hidden = false;
+  } else {
+    profileName.textContent = "Mon compte";
+    profileStatus.textContent = "Non connecté";
+    profileAvatar.textContent = "U";
+
+    authButton.textContent = "Mon compte";
+
+    authForm.hidden = false;
+    authModes.forEach(button => button.hidden = false);
+    authLogout.hidden = true;
+
+    setAuthMode("login");
+  }
+}
+
+/* INSCRIPTION ET CONNEXION */
+
+authForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!supabaseClient) {
+    authFeedback.textContent =
+      "Configuration Supabase manquante. Vérifie l'API URL et la Publishable key dans script.js.";
+    return;
+  }
+
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+
+  authSubmit.disabled = true;
+  authSubmit.textContent = "Patiente...";
+
+  authFeedback.textContent = "";
+
+  try {
+    let result;
+
+    if (authMode === "signup") {
+      result = await supabaseClient.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          emailRedirectTo: window.location.origin
+        }
+      });
+
+      if (result.error) {
+        throw result.error;
+      }
+
+      if (result.data.session) {
+        authFeedback.textContent = "Ton compte est créé et tu es connecté !";
+        showMessage("Bienvenue sur MultiSocial !");
+      } else {
+        authFeedback.textContent =
+          "Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse.";
+      }
+
+    } else {
+      result = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+      if (result.error) {
+        throw result.error;
+      }
+
+      authFeedback.textContent = "Connexion réussie !";
+      showMessage("Bienvenue sur MultiSocial !");
+    }
+
+  } catch (error) {
+    authFeedback.textContent =
+      error.message || "Une erreur est survenue.";
+  } finally {
+    authSubmit.disabled = false;
+    authSubmit.textContent =
+      authMode === "login" ? "Se connecter" : "Créer mon compte";
+  }
+});
+
+/* DECONNEXION */
+
+authLogout.addEventListener("click", async () => {
+  if (!supabaseClient) return;
+
+  authLogout.disabled = true;
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  authLogout.disabled = false;
+
+  if (error) {
+    authFeedback.textContent = error.message;
+    return;
+  }
+
+  updateUserInterface(null);
+  authFeedback.textContent = "Tu es déconnecté.";
+  showMessage("Déconnexion réussie.");
+});
+
+/* VERIFICATION DE LA SESSION */
+
+async function initializeAuth() {
+  if (!supabaseClient) {
+    authFeedback.textContent =
+      "Ajoute tes informations Supabase dans script.js pour activer les comptes.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    authFeedback.textContent = error.message;
+    return;
+  }
+
+  updateUserInterface(data.session?.user || null);
+
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    updateUserInterface(session?.user || null);
+  });
+}
+
+initializeAuth();
+
 /* CHARGEMENT INITIAL */
 
-const initialPage = window.location.hash
-  .replace("#", "");
+const initialPage = window.location.hash.replace("#", "");
 
 if (document.getElementById(initialPage)) {
   navigateTo(initialPage);
