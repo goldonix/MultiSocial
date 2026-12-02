@@ -193,6 +193,37 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+   <div class="auth-panel" id="authPanel" hidden>
+    <div class="auth-box">
+      <button class="auth-close" id="authClose" aria-label="Fermer">×</button>
+      <div class="auth-logo">M</div>
+      <h2>Bienvenue sur MultiSocial</h2>
+      <p class="auth-description">Connecte-toi à ton espace social.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-mode active" data-mode="login">Connexion</button>
+        <button class="auth-mode" data-mode="signup">Inscription</button>
+      </div>
+
+      <form id="authForm">
+        <label for="authEmail">Adresse e-mail</label>
+        <input id="authEmail" type="email" placeholder="exemple@email.com" required>
+
+        <label for="authPassword">Mot de passe</label>
+        <input id="authPassword" type="password" placeholder="6 caractères minimum" minlength="6" required>
+
+        <button id="authSubmit" class="primary-button full-button" type="submit">Se connecter</button>
+        <p id="authFeedback" role="status"></p>
+      </form>
+
+      <button id="authLogout" class="secondary-button" hidden>Se déconnecter</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>
 
 </body>
 </html>
