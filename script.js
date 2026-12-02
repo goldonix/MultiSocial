@@ -253,23 +253,39 @@ function updateProfile(user) {
     ? user.email.charAt(0).toUpperCase()
     : "U";
 
-  $("#profileName").textContent = name;
-  $("#profileStatus").textContent =
-    connected ? "Connecté" : "Non connecté";
+  const profileName = $("#profileName");
+  const profileStatus = $("#profileStatus");
+  const profileAvatar = $("#profileAvatar");
+  const topAvatar = $("#topAvatar");
+  const settingsAccount = $("#settingsAccount");
+  const authButton = $("#authButton");
 
-  $("#profileAvatar").textContent = initial;
-  $("#topAvatar").textContent = initial;
+  if (profileName) profileName.textContent = name;
 
-  $("#settingsAccount").textContent = connected
-    ? "Connecté avec : " + user.email
-    : "Tu n'es pas connecté.";
+  if (profileStatus) {
+    profileStatus.textContent = connected
+      ? "Connecté"
+      : "Non connecté";
+  }
 
-  authLogout.hidden = !connected;
-  authForm.hidden = connected;
+  if (profileAvatar) profileAvatar.textContent = initial;
+  if (topAvatar) topAvatar.textContent = initial;
 
-  if (connected) {
-    $("#authButton").textContent = "Mon compte";
-  } else {
+  if (settingsAccount) {
+    settingsAccount.textContent = connected
+      ? "Connecté avec : " + user.email
+      : "Tu n'es pas connecté.";
+  }
+
+  if (authLogout) authLogout.hidden = !connected;
+  if (authForm) authForm.hidden = connected;
+
+  if (authButton) {
+    authButton.textContent = connected
+      ? "Mon compte"
+      : "Connexion";
+  }
+} else {
     $("#authButton").textContent = "Connexion";
   }
 }
