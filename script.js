@@ -2,8 +2,8 @@
    CONFIGURATION SUPABASE
 ===================================== */
 
-const SUPABASE_URL = "COLLE_TON_API_URL_ICI";
-const SUPABASE_KEY = "COLLE_TA_PUBLISHABLE_KEY_ICI";
+const SUPABASE_URL = "https://xwoggnqcgaqvywzbqtem.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_FUYxT2BybyhKCC-CcQRcfQ_7WxgMGxK";
 
 let supabaseClient = null;
 
