@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,6 +7,7 @@
   <meta name="description" content="MultiSocial : tous tes réseaux sociaux au même endroit.">
   <title>MultiSocial — Neon Dashboard</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -21,32 +21,18 @@
     <div class="side-label">MENU PRINCIPAL</div>
 
     <nav id="navigation">
-      <a href="#accueil" class="nav-link active" data-page="accueil">
-        <span>⌂</span> Accueil
-      </a>
-      <a href="#messagerie" class="nav-link" data-page="messagerie">
-        <span>✉</span> Messagerie
-      </a>
-      <a href="#reseaux" class="nav-link" data-page="reseaux">
-        <span>◎</span> Mes réseaux
-      </a>
-      <a href="#publications" class="nav-link" data-page="publications">
-        <span>▤</span> Publications
-      </a>
-      <a href="#statistiques" class="nav-link" data-page="statistiques">
-        <span>▥</span> Statistiques
-      </a>
-      <a href="#notifications" class="nav-link" data-page="notifications">
-        <span>♧</span> Notifications
-      </a>
+      <a href="#accueil" class="nav-link active" data-page="accueil"><span>⌂</span> Accueil</a>
+      <a href="#messagerie" class="nav-link" data-page="messagerie"><span>✉</span> Messagerie</a>
+      <a href="#reseaux" class="nav-link" data-page="reseaux"><span>◎</span> Mes réseaux</a>
+      <a href="#publications" class="nav-link" data-page="publications"><span>▤</span> Publications</a>
+      <a href="#statistiques" class="nav-link" data-page="statistiques"><span>▥</span> Statistiques</a>
+      <a href="#notifications" class="nav-link" data-page="notifications"><span>♧</span> Notifications</a>
     </nav>
 
     <div class="side-label settings-label">PERSONNALISATION</div>
 
     <nav>
-      <a href="#parametres" class="nav-link" data-page="parametres">
-        <span>⚙</span> Paramètres
-      </a>
+      <a href="#parametres" class="nav-link" data-page="parametres"><span>⚙</span> Paramètres</a>
     </nav>
 
     <div class="sidebar-bottom">
@@ -56,11 +42,12 @@
         <p>Découvre bientôt les fonctionnalités avancées.</p>
         <button id="proButton" class="upgrade-button">Découvrir</button>
       </div>
+
       <div class="profile">
-        <div class="avatar">U</div>
+        <div class="avatar" id="profileAvatar">U</div>
         <div>
-          <strong>Mon compte</strong>
-          <small>Utilisateur</small>
+          <strong id="profileName">Mon compte</strong>
+          <small id="profileStatus">Non connecté</small>
         </div>
         <span class="profile-menu">•••</span>
       </div>
@@ -70,7 +57,10 @@
   <main class="main-content">
     <header class="topbar">
       <button id="menuToggle" class="menu-toggle" aria-label="Ouvrir le menu">☰</button>
-      <div class="breadcrumb">Workspace <span>/</span> <strong id="currentPage">Accueil</strong></div>
+
+      <div class="breadcrumb">
+        Workspace <span>/</span> <strong id="currentPage">Accueil</strong>
+      </div>
 
       <div class="top-actions">
         <label class="search-box">
@@ -78,8 +68,9 @@
           <input id="searchInput" type="search" placeholder="Rechercher un réseau...">
           <kbd>Ctrl K</kbd>
         </label>
+
         <button class="icon-button" id="notificationButton" aria-label="Notifications">♧<i></i></button>
-        <div class="avatar small-avatar">U</div>
+        <button id="authButton" class="auth-button">Mon compte</button>
       </div>
     </header>
 
@@ -192,14 +183,18 @@
       <div class="bottom-grid">
         <article class="content-panel">
           <div class="panel-heading"><h2>Activité récente</h2><span class="live-label">APERÇU</span></div>
-          <div class="empty-state"><span>✦</span><strong>Ton activité apparaîtra ici</strong><p>Les données seront affichées lorsque les intégrations seront configurées.</p></div>
+          <div class="empty-state">
+            <span>✦</span>
+            <strong>Ton activité apparaîtra ici</strong>
+            <p>Les données seront affichées lorsque les intégrations seront configurées.</p>
+          </div>
         </article>
         <article class="content-panel">
           <div class="panel-heading"><h2>État du projet</h2><span class="live-label">MULTISOCIAL</span></div>
           <div class="project-status">
             <div><span class="online-dot"></span> Interface web <strong>Prête</strong></div>
             <div><span class="online-dot"></span> Navigation <strong>Prête</strong></div>
-            <div><span class="pending-dot"></span> Comptes utilisateurs <strong>À venir</strong></div>
+            <div><span class="pending-dot"></span> Comptes utilisateurs <strong>En cours</strong></div>
             <div><span class="pending-dot"></span> Intégrations <strong>À venir</strong></div>
           </div>
         </article>
@@ -244,6 +239,34 @@
 
     <footer>MultiSocial © 2026 · Créé avec passion <span>✦</span></footer>
   </main>
+
+  <!-- FENÊTRE DE CONNEXION -->
+  <div id="authPanel" class="auth-overlay" hidden>
+    <div class="auth-card">
+      <button id="authClose" class="auth-close" type="button" aria-label="Fermer">✕</button>
+      <div class="brand-icon auth-logo">M</div>
+      <h2>Bienvenue sur MultiSocial</h2>
+      <p>Connecte-toi ou crée ton compte.</p>
+
+      <div class="auth-modes">
+        <button type="button" class="auth-mode active" data-mode="login">Connexion</button>
+        <button type="button" class="auth-mode" data-mode="signup">Inscription</button>
+      </div>
+
+      <form id="authForm">
+        <label for="authEmail">Adresse e-mail</label>
+        <input id="authEmail" type="email" placeholder="ton@email.com" autocomplete="email" required>
+
+        <label for="authPassword">Mot de passe</label>
+        <input id="authPassword" type="password" minlength="6" placeholder="6 caractères minimum" autocomplete="current-password" required>
+
+        <button id="authSubmit" type="submit">Se connecter</button>
+      </form>
+
+      <p id="authFeedback" class="auth-feedback" aria-live="polite"></p>
+      <button id="authLogout" type="button" hidden>Se déconnecter</button>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
