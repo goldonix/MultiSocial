@@ -311,10 +311,13 @@ authForm.addEventListener("submit", async (event) => {
     let result;
 
     if (authMode === "signup") {
-      result = await supabaseClient.auth.signUp({
-        email: email,
-        password: password
-      });
+     result = await supabaseClient.auth.signUp({
+  email: email,
+  password: password,
+  options: {
+    emailRedirectTo: "https://goldonix.github.io/MultiSocial/"
+  }
+});
     } else {
       result = await supabaseClient.auth.signInWithPassword({
         email: email,
