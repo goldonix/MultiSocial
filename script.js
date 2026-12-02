@@ -285,9 +285,6 @@ function updateProfile(user) {
       ? "Mon compte"
       : "Connexion";
   }
-} else {
-    $("#authButton").textContent = "Connexion";
-  }
 }
 
 /* =====================================
