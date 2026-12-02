@@ -1,3 +1,5 @@
+const SUPABASE_URL = "https://xwoggnqcgaqvywzbqtem.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_FUYxT2BybyhKCC-CcQRcfQ_7WxgMGxK";
 /* =================================
    MULTISOCIAL - NEON EDITION
    Version 2.0.0 - Supabase
