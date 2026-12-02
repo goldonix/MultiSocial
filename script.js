@@ -1,11 +1,6 @@
-const SUPABASE_URL = "https://xwoggnqcgaqvywzbqtem.supabase.co/rest/v1/";
-const SUPABASE_KEY = "sb_publishable_FUYxT2BybyhKCC-CcQRcfQ_7WxgMGxK";
-/* =================================
-   MULTISOCIAL - NEON EDITION
-   Version 2.0.0 - Supabase
-================================= */
-
-/* CONFIGURATION SUPABASE */
+/* =====================================
+   CONFIGURATION SUPABASE
+===================================== */
 
 const SUPABASE_URL = "COLLE_TON_API_URL_ICI";
 const SUPABASE_KEY = "COLLE_TA_PUBLISHABLE_KEY_ICI";
@@ -14,7 +9,7 @@ let supabaseClient = null;
 
 if (
   window.supabase &&
-  SUPABASE_URL !== "COLLE_TON_API_URL_ICI" &&
+  SUPABASE_URL.startsWith("https://") &&
   SUPABASE_KEY !== "COLLE_TA_PUBLISHABLE_KEY_ICI"
 ) {
   supabaseClient = window.supabase.createClient(
@@ -23,278 +18,279 @@ if (
   );
 }
 
-/* NOTIFICATIONS */
+/* =====================================
+   ELEMENTS ET OUTILS
+===================================== */
 
-const toast = document.getElementById("toast");
-let toastTimer;
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => document.querySelectorAll(selector);
 
 function showMessage(message) {
+  const toast = $("#toast");
+  if (!toast) return;
+
   toast.textContent = message;
-  toast.classList.add("visible");
+  toast.classList.add("show");
 
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    toast.classList.remove("visible");
-  }, 2800);
+  clearTimeout(showMessage.timer);
+  showMessage.timer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3000);
 }
 
-/* DATE */
+/* =====================================
+   RESEAUX SOCIAUX
+===================================== */
 
-function updateDate() {
-  const dateElement = document.getElementById("currentDate");
+const networks = [
+  { name: "Instagram", icon: "📸", description: "Photos et vidéos" },
+  { name: "Facebook", icon: "📘", description: "Communauté et actualités" },
+  { name: "Signal", icon: "💬", description: "Messagerie privée" },
+  { name: "Telegram", icon: "✈️", description: "Messages et groupes" },
+  { name: "Discord", icon: "🎮", description: "Communautés" },
+  { name: "WhatsApp", icon: "📱", description: "Messagerie" },
+  { name: "Treebal", icon: "🌿", description: "Messagerie responsable" }
+];
 
-  dateElement.textContent = new Intl.DateTimeFormat("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  }).format(new Date());
+function createNetworkCards(container) {
+  if (!container) return;
+
+  container.innerHTML = networks.map((network) => `
+    <article class="network-card" data-search="${network.name.toLowerCase()}">
+      <div class="network-icon">${network.icon}</div>
+      <div class="network-info">
+        <strong>${network.name}</strong>
+        <small>${network.description}</small>
+      </div>
+      <button class="network-button" data-network="${network.name}">
+        Configurer
+      </button>
+    </article>
+  `).join("");
 }
 
-updateDate();
+createNetworkCards($("#networksGrid"));
+createNetworkCards($("#allNetworks"));
 
-/* NAVIGATION */
+/* =====================================
+   NAVIGATION
+===================================== */
 
-const navigationLinks = document.querySelectorAll(".nav-link");
-const pages = document.querySelectorAll(".page-section");
-const currentPage = document.getElementById("currentPage");
+const pageNames = {
+  home: "Accueil",
+  messages: "Messagerie",
+  networks: "Réseaux sociaux",
+  posts: "Publications",
+  stats: "Statistiques",
+  notifications: "Notifications",
+  settings: "Paramètres"
+};
 
-function navigateTo(pageName) {
-  const target = document.getElementById(pageName);
+function navigateTo(page) {
+  if (!pageNames[page]) return;
 
-  if (!target) return;
-
-  pages.forEach(page => {
-    page.classList.remove("active-page");
+  $$(".page-section").forEach((section) => {
+    section.classList.toggle("active", section.id === page);
   });
 
-  target.classList.add("active-page");
-
-  navigationLinks.forEach(link => {
-    link.classList.toggle(
-      "active",
-      link.dataset.page === pageName
-    );
+  $$(".nav-link").forEach((link) => {
+    link.classList.toggle("active", link.dataset.page === page);
   });
 
-  currentPage.textContent =
-    document.querySelector(
-      `.nav-link[data-page="${pageName}"]`
-    )?.textContent.trim() || "Accueil";
+  $("#pageTitle").textContent =
+    page === "home" ? "Tableau de bord" : pageNames[page];
 
-  document.querySelector(".sidebar").classList.remove("open");
+  $("#currentPage").textContent = pageNames[page];
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  document.title = pageNames[page] + " — MultiSocial";
+
+  $("#sidebar").classList.remove("open");
+
+  history.replaceState(null, "", "#" + page);
 }
 
-navigationLinks.forEach(link => {
-  link.addEventListener("click", event => {
-    event.preventDefault();
-
-    const pageName = link.dataset.page;
-
-    navigateTo(pageName);
-    history.replaceState(null, "", "#" + pageName);
+$$(".nav-link").forEach((link) => {
+  link.addEventListener("click", () => {
+    navigateTo(link.dataset.page);
   });
 });
 
-/* RESEAUX */
+$$("[data-go]").forEach((button) => {
+  button.addEventListener("click", () => {
+    navigateTo(button.dataset.go);
+  });
+});
 
-const networksGrid = document.getElementById("networksGrid");
-const allNetworks = document.getElementById("allNetworks");
+const initialPage = location.hash.replace("#", "");
 
-allNetworks.innerHTML = networksGrid.innerHTML;
+if (pageNames[initialPage]) {
+  navigateTo(initialPage);
+}
 
-function handleNetworkClick(event) {
+/* =====================================
+   BOUTONS DES RESEAUX
+===================================== */
+
+document.addEventListener("click", (event) => {
   const button = event.target.closest(".network-button");
 
   if (!button) return;
 
-  const card = button.closest(".network-card");
-  const name = card.querySelector("h3").textContent;
+  const name = button.dataset.network;
 
   showMessage(
-    name + " : intégration réelle à configurer prochainement."
+    name + " : la connexion officielle sera ajoutée dans une prochaine étape."
   );
-}
-
-networksGrid.addEventListener("click", handleNetworkClick);
-allNetworks.addEventListener("click", handleNetworkClick);
-
-/* RECHERCHE */
-
-const searchInput = document.getElementById("searchInput");
-
-searchInput.addEventListener("input", () => {
-  const search = searchInput.value.trim().toLowerCase();
-  const cards = document.querySelectorAll(".network-card");
-
-  cards.forEach(card => {
-    const name = card.dataset.name.toLowerCase();
-
-    card.style.display = name.includes(search) ? "" : "none";
-  });
-
-  if (search) {
-    navigateTo("reseaux");
-  }
 });
 
-/* RACCOURCI CTRL + K */
+/* =====================================
+   RECHERCHE
+===================================== */
 
-document.addEventListener("keydown", event => {
-  if (
-    (event.ctrlKey || event.metaKey) &&
-    event.key.toLowerCase() === "k"
-  ) {
+$("#searchInput").addEventListener("input", (event) => {
+  const search = event.target.value.toLowerCase().trim();
+
+  $$(".network-card").forEach((card) => {
+    const matches = card.dataset.search.includes(search);
+    card.style.display = matches ? "flex" : "none";
+  });
+});
+
+document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
-    searchInput.focus();
+    $("#searchInput").focus();
+  }
+
+  if (event.key === "Escape") {
+    closeAuth();
   }
 });
 
-/* MENU MOBILE */
+/* =====================================
+   MENU MOBILE
+===================================== */
 
-const menuToggle = document.getElementById("menuToggle");
-const sidebar = document.querySelector(".sidebar");
-
-menuToggle.addEventListener("click", () => {
-  sidebar.classList.toggle("open");
+$("#menuToggle").addEventListener("click", () => {
+  $("#sidebar").classList.toggle("open");
 });
 
-/* NOTIFICATIONS */
+/* =====================================
+   NOTIFICATIONS ET PRO
+===================================== */
 
-document.getElementById("notificationButton")
-  .addEventListener("click", () => {
-    navigateTo("notifications");
-    history.replaceState(null, "", "#notifications");
-  });
+$("#topNotifications").addEventListener("click", () => {
+  navigateTo("notifications");
+});
 
-/* BOUTON PRO */
+$("#proButton").addEventListener("click", () => {
+  showMessage("La formule Pro sera disponible prochainement.");
+});
 
-document.getElementById("proButton")
-  .addEventListener("click", () => {
-    showMessage("Les fonctionnalités Pro arrivent bientôt !");
-  });
+/* =====================================
+   FENETRE CONNEXION / INSCRIPTION
+===================================== */
 
-/* COMPTE UTILISATEUR */
-
-const authPanel = document.getElementById("authPanel");
-const authButton = document.getElementById("authButton");
-const authClose = document.getElementById("authClose");
-const authForm = document.getElementById("authForm");
-const authEmail = document.getElementById("authEmail");
-const authPassword = document.getElementById("authPassword");
-const authSubmit = document.getElementById("authSubmit");
-const authFeedback = document.getElementById("authFeedback");
-const authLogout = document.getElementById("authLogout");
-const authModes = document.querySelectorAll(".auth-mode");
-
-const profileName = document.getElementById("profileName");
-const profileStatus = document.getElementById("profileStatus");
-const profileAvatar = document.getElementById("profileAvatar");
+const authPanel = $("#authPanel");
+const authForm = $("#authForm");
+const authFeedback = $("#authFeedback");
+const authSubmit = $("#authSubmit");
+const authLogout = $("#authLogout");
 
 let authMode = "login";
-let currentUser = null;
 
-function openAuthPanel() {
+function openAuth() {
   authPanel.hidden = false;
+  authFeedback.textContent = "";
 }
 
-function closeAuthPanel() {
+function closeAuth() {
   authPanel.hidden = true;
 }
 
-authButton.addEventListener("click", () => {
-  openAuthPanel();
-});
+$("#authButton").addEventListener("click", openAuth);
+$("#topAvatar").addEventListener("click", openAuth);
+$("#profileMenu").addEventListener("click", openAuth);
+$("#settingsAuth").addEventListener("click", openAuth);
+$("#authClose").addEventListener("click", closeAuth);
 
-authClose.addEventListener("click", closeAuthPanel);
-
-authPanel.addEventListener("click", event => {
+authPanel.addEventListener("click", (event) => {
   if (event.target === authPanel) {
-    closeAuthPanel();
+    closeAuth();
   }
 });
 
-function setAuthMode(mode) {
-  authMode = mode;
+/* Changement entre connexion et inscription */
 
-  authModes.forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.mode === mode
-    );
-  });
-
-  authFeedback.textContent = "";
-
-  authForm.hidden = false;
-  authModes.forEach(button => button.hidden = false);
-  authLogout.hidden = true;
-
-  if (mode === "login") {
-    authSubmit.textContent = "Se connecter";
-    authPassword.autocomplete = "current-password";
-  } else {
-    authSubmit.textContent = "Créer mon compte";
-    authPassword.autocomplete = "new-password";
-  }
-}
-
-authModes.forEach(button => {
+$$(".auth-mode").forEach((button) => {
   button.addEventListener("click", () => {
-    setAuthMode(button.dataset.mode);
+    authMode = button.dataset.mode;
+
+    $$(".auth-mode").forEach((item) => {
+      item.classList.toggle("active", item === button);
+    });
+
+    authSubmit.textContent =
+      authMode === "login" ? "Se connecter" : "Créer mon compte";
+
+    authFeedback.textContent = "";
   });
 });
 
-function updateUserInterface(user) {
-  currentUser = user;
+/* =====================================
+   AFFICHAGE DU COMPTE
+===================================== */
 
-  if (user) {
-    const email = user.email || "Utilisateur";
+function updateProfile(user) {
+  const connected = Boolean(user);
 
-    profileName.textContent = email;
-    profileStatus.textContent = "Connecté";
-    profileAvatar.textContent = email.charAt(0).toUpperCase();
+  const name = connected
+    ? user.email
+    : "Mon compte";
 
-    authButton.textContent = "Mon compte";
-    authFeedback.textContent = "Connecté avec : " + email;
+  const initial = connected
+    ? user.email.charAt(0).toUpperCase()
+    : "U";
 
-    authForm.hidden = true;
-    authModes.forEach(button => button.hidden = true);
-    authLogout.hidden = false;
+  $("#profileName").textContent = name;
+  $("#profileStatus").textContent =
+    connected ? "Connecté" : "Non connecté";
+
+  $("#profileAvatar").textContent = initial;
+  $("#topAvatar").textContent = initial;
+
+  $("#settingsAccount").textContent = connected
+    ? "Connecté avec : " + user.email
+    : "Tu n'es pas connecté.";
+
+  authLogout.hidden = !connected;
+  authForm.hidden = connected;
+
+  if (connected) {
+    $("#authButton").textContent = "Mon compte";
   } else {
-    profileName.textContent = "Mon compte";
-    profileStatus.textContent = "Non connecté";
-    profileAvatar.textContent = "U";
-
-    authButton.textContent = "Mon compte";
-
-    authForm.hidden = false;
-    authModes.forEach(button => button.hidden = false);
-    authLogout.hidden = true;
-
-    setAuthMode("login");
+    $("#authButton").textContent = "Connexion";
   }
 }
 
-/* INSCRIPTION ET CONNEXION */
+/* =====================================
+   INSCRIPTION ET CONNEXION
+===================================== */
 
-authForm.addEventListener("submit", async event => {
+authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+
+  const email = $("#authEmail").value.trim();
+  const password = $("#authPassword").value;
 
   if (!supabaseClient) {
     authFeedback.textContent =
-      "Configuration Supabase manquante. Vérifie l'API URL et la Publishable key dans script.js.";
+      "Supabase n'est pas encore configuré. Vérifie les deux clés dans script.js.";
     return;
   }
 
-  const email = authEmail.value.trim();
-  const password = authPassword.value;
-
   authSubmit.disabled = true;
-  authSubmit.textContent = "Patiente...";
-
+  authSubmit.textContent = "Chargement...";
   authFeedback.textContent = "";
 
   try {
@@ -303,37 +299,35 @@ authForm.addEventListener("submit", async event => {
     if (authMode === "signup") {
       result = await supabaseClient.auth.signUp({
         email: email,
-        password: password,
-        options: {
-          emailRedirectTo: window.location.origin
-        }
+        password: password
       });
-
-      if (result.error) {
-        throw result.error;
-      }
-
-      if (result.data.session) {
-        authFeedback.textContent = "Ton compte est créé et tu es connecté !";
-        showMessage("Bienvenue sur MultiSocial !");
-      } else {
-        authFeedback.textContent =
-          "Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse.";
-      }
-
     } else {
       result = await supabaseClient.auth.signInWithPassword({
         email: email,
         password: password
       });
-
-      if (result.error) {
-        throw result.error;
-      }
-
-      authFeedback.textContent = "Connexion réussie !";
-      showMessage("Bienvenue sur MultiSocial !");
     }
+
+    if (result.error) {
+      throw result.error;
+    }
+
+    if (authMode === "signup" && !result.data.session) {
+      authFeedback.textContent =
+        "Compte créé ! Vérifie tes e-mails si une confirmation est demandée.";
+      return;
+    }
+
+    updateProfile(result.data.user);
+    authFeedback.textContent = "Connexion réussie !";
+
+    showMessage(
+      authMode === "login"
+        ? "Bienvenue sur MultiSocial !"
+        : "Ton compte a été créé !"
+    );
+
+    setTimeout(closeAuth, 1000);
 
   } catch (error) {
     authFeedback.textContent =
@@ -345,60 +339,92 @@ authForm.addEventListener("submit", async event => {
   }
 });
 
-/* DECONNEXION */
+/* =====================================
+   DECONNEXION
+===================================== */
 
 authLogout.addEventListener("click", async () => {
   if (!supabaseClient) return;
 
-  authLogout.disabled = true;
-
   const { error } = await supabaseClient.auth.signOut();
-
-  authLogout.disabled = false;
 
   if (error) {
     authFeedback.textContent = error.message;
     return;
   }
 
-  updateUserInterface(null);
-  authFeedback.textContent = "Tu es déconnecté.";
-  showMessage("Déconnexion réussie.");
+  updateProfile(null);
+  closeAuth();
+  showMessage("Tu es déconnecté.");
 });
 
-/* VERIFICATION DE LA SESSION */
+/* =====================================
+   RECUPERATION DE LA SESSION
+===================================== */
 
 async function initializeAuth() {
   if (!supabaseClient) {
-    authFeedback.textContent =
-      "Ajoute tes informations Supabase dans script.js pour activer les comptes.";
+    updateProfile(null);
     return;
   }
 
   const { data, error } = await supabaseClient.auth.getSession();
 
   if (error) {
-    authFeedback.textContent = error.message;
+    console.error("Erreur Supabase :", error.message);
+    updateProfile(null);
     return;
   }
 
-  updateUserInterface(data.session?.user || null);
+  updateProfile(data.session?.user || null);
 
   supabaseClient.auth.onAuthStateChange((_event, session) => {
-    updateUserInterface(session?.user || null);
+    updateProfile(session?.user || null);
   });
 }
 
 initializeAuth();
 
-/* CHARGEMENT INITIAL */
+/* =====================================
+   BROUILLONS DE PUBLICATIONS
+===================================== */
 
-const initialPage = window.location.hash.replace("#", "");
+const drafts = [];
 
-if (document.getElementById(initialPage)) {
-  navigateTo(initialPage);
-} else {
-  navigateTo("accueil");
+$("#savePost").addEventListener("click", () => {
+  const text = $("#postText").value.trim();
+
+  if (!text) {
+    $("#postFeedback").textContent =
+      "Écris quelque chose avant d'enregistrer.";
+    return;
+  }
+
+  drafts.push(text);
+
+  $("#postText").value = "";
+  $("#postFeedback").textContent = "Brouillon enregistré !";
+
+  $("#draftList").innerHTML = drafts.map((draft, index) => `
+    <div class="draft-item">
+      <strong>Brouillon ${index + 1}</strong>
+      <p>${escapeHTML(draft)}</p>
+    </div>
+  `).join("");
+});
+
+function escapeHTML(value) {
+  return value.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
 }
 
-console.log("MultiSocial Neon Edition : démarré !");
+/* =====================================
+   FIN
+===================================== */
+
+console.log("MultiSocial est chargé correctement !");
