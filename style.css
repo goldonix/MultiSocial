@@ -735,3 +735,75 @@ textarea:focus, input:focus {
     padding: 25px 20px;
   }
 }
+/* =====================================
+   PROFIL UTILISATEUR - NEON VIOLET
+===================================== */
+
+.profile-panel {
+  width: 100%;
+  margin: 25px auto;
+}
+
+.profile-panel[hidden] {
+  display: none;
+}
+
+.profile-box {
+  max-width: 520px;
+  padding: 28px;
+  background: linear-gradient(145deg, #151025, #0e0a1c);
+  border: 1px solid #7545c8;
+  border-radius: 20px;
+  box-shadow: 0 0 25px rgba(139, 75, 255, 0.18);
+}
+
+.profile-box h2 {
+  color: #c9a5ff;
+  font-size: 24px;
+  margin-bottom: 24px;
+}
+
+.profile-box label {
+  display: block;
+  color: #d9c8f5;
+  margin: 18px 0 8px;
+  font-weight: 600;
+}
+
+.profile-box input {
+  width: 100%;
+  padding: 13px 15px;
+  color: white;
+  background: #090614;
+  border: 1px solid #39265a;
+  border-radius: 10px;
+  outline: none;
+}
+
+.profile-box input:focus {
+  border-color: #a855f7;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
+}
+
+.profile-box button {
+  width: 100%;
+  margin-top: 24px;
+  padding: 14px;
+  color: white;
+  font-weight: 700;
+  background: linear-gradient(90deg, #7c3aed, #a855f7);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.profile-box button:hover {
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+  transform: translateY(-2px);
+}
+
+#profileFeedback {
+  color: #c9a5ff;
+  margin-top: 15px;
+}
