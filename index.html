@@ -1,327 +1,198 @@
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="script.js" defer></script>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090614">
-  <meta name="description" content="MultiSocial : tous tes réseaux sociaux au même endroit.">
-  <title>MultiSocial — Neon Dashboard</title>
+  <title>MultiSocial — Dashboard</title>
   <link rel="stylesheet" href="style.css">
+
+  <!-- Supabase doit être chargé avant script.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
 
-  <aside class="sidebar">
-    <a class="brand" href="#accueil">
-      <span class="brand-icon">M</span>
-      <span>Multi<span class="purple">Social</span></span>
-    </a>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">M</div>
+        <span>Multi<span>Social</span></span>
+      </div>
 
-    <div class="side-label">MENU PRINCIPAL</div>
+      <div class="side-label">MENU PRINCIPAL</div>
+      <nav class="navigation">
+        <button class="nav-link active" data-page="home">⌂ <span>Accueil</span></button>
+        <button class="nav-link" data-page="messages">▣ <span>Messagerie</span></button>
+        <button class="nav-link" data-page="networks">◎ <span>Réseaux sociaux</span></button>
+        <button class="nav-link" data-page="posts">▤ <span>Publications</span></button>
+        <button class="nav-link" data-page="stats">▥ <span>Statistiques</span></button>
+        <button class="nav-link" data-page="notifications">♧ <span>Notifications</span></button>
+        <button class="nav-link" data-page="settings">⚙ <span>Paramètres</span></button>
+      </nav>
 
-    <nav id="navigation">
-      <a href="#accueil" class="nav-link active" data-page="accueil"><span>⌂</span> Accueil</a>
-      <a href="#messagerie" class="nav-link" data-page="messagerie"><span>✉</span> Messagerie</a>
-      <a href="#reseaux" class="nav-link" data-page="reseaux"><span>◎</span> Mes réseaux</a>
-      <a href="#publications" class="nav-link" data-page="publications"><span>▤</span> Publications</a>
-      <a href="#statistiques" class="nav-link" data-page="statistiques"><span>▥</span> Statistiques</a>
-      <a href="#notifications" class="nav-link" data-page="notifications"><span>♧</span> Notifications</a>
-    </nav>
-
-    <div class="side-label settings-label">PERSONNALISATION</div>
-
-    <nav>
-      <a href="#parametres" class="nav-link" data-page="parametres"><span>⚙</span> Paramètres</a>
-    </nav>
-
-    <div class="sidebar-bottom">
       <div class="upgrade-card">
-        <span class="upgrade-icon">✦</span>
-        <h3>MultiSocial Pro</h3>
-        <p>Découvre bientôt les fonctionnalités avancées.</p>
-        <button id="proButton" class="upgrade-button">Découvrir</button>
+        <div class="upgrade-icon">✦</div>
+        <strong>MultiSocial Pro</strong>
+        <p>Découvre toutes les possibilités de ton espace.</p>
+        <button id="proButton">Découvrir</button>
       </div>
 
       <div class="profile">
         <div class="avatar" id="profileAvatar">U</div>
-        <div>
+        <div class="profile-info">
           <strong id="profileName">Mon compte</strong>
           <small id="profileStatus">Non connecté</small>
         </div>
-        <span class="profile-menu">•••</span>
+        <button class="profile-menu" id="profileMenu" aria-label="Ouvrir le compte">•••</button>
       </div>
-    </div>
-  </aside>
+    </aside>
 
-  <main class="main-content">
-    <header class="topbar">
-      <button id="menuToggle" class="menu-toggle" aria-label="Ouvrir le menu">☰</button>
-
-      <div class="breadcrumb">
-        Workspace <span>/</span> <strong id="currentPage">Accueil</strong>
-      </div>
-
-      <div class="top-actions">
-        <label class="search-box">
-          <span>⌕</span>
-          <input id="searchInput" type="search" placeholder="Rechercher un réseau...">
-          <kbd>Ctrl K</kbd>
-        </label>
-
-        <button class="icon-button" id="notificationButton" aria-label="Notifications">♧<i></i></button>
-        <button id="authButton" class="auth-button">Mon compte</button>
-      </div>
-    </header>
-
-    <section class="page-section active-page" id="accueil">
-      <div class="welcome-row">
+    <main class="main">
+      <header class="topbar">
+        <button id="menuToggle" class="menu-toggle" aria-label="Ouvrir le menu">☰</button>
         <div>
-          <div class="eyebrow"><span class="online-dot"></span> TON ESPACE PERSONNEL</div>
-          <h1>Bienvenue sur <span class="gradient-text">MultiSocial</span> !</h1>
-          <p>Retrouve tous tes réseaux dans un seul espace.</p>
+          <div class="breadcrumb">MultiSocial / <span id="currentPage">Accueil</span></div>
+          <h1 id="pageTitle">Tableau de bord</h1>
         </div>
-        <div class="date-card">
-          <span>AUJOURD'HUI</span>
-          <strong id="currentDate">Chargement...</strong>
-        </div>
-      </div>
 
-      <div class="hero-banner">
-        <div class="hero-content">
-          <span class="hero-tag">✦ TON CENTRE SOCIAL</span>
-          <h2>Un seul espace.<br><span class="gradient-text">Tous tes réseaux.</span></h2>
-          <p>Une nouvelle façon d'organiser ton univers numérique.</p>
-          <a href="#reseaux" class="primary-button">Explorer mes réseaux <span>→</span></a>
-        </div>
-        <div class="hero-orb">
-          <div class="orb-ring ring-one"></div>
-          <div class="orb-ring ring-two"></div>
-          <div class="orb-center">M</div>
-          <span class="orb-symbol symbol-one">◎</span>
-          <span class="orb-symbol symbol-two">✈</span>
-          <span class="orb-symbol symbol-three">◈</span>
-        </div>
-      </div>
-
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">APERÇU</span>
-          <h2>Vue d'ensemble</h2>
-        </div>
-      </div>
-
-      <div class="stats-grid">
-        <article class="stat-card">
-          <div class="stat-top"><span>Réseaux disponibles</span><span class="stat-icon purple-bg">◎</span></div>
-          <strong>7</strong>
-          <small>Plateformes répertoriées</small>
-        </article>
-        <article class="stat-card">
-          <div class="stat-top"><span>Comptes connectés</span><span class="stat-icon blue-bg">◈</span></div>
-          <strong>0</strong>
-          <small>Connexion à configurer</small>
-        </article>
-        <article class="stat-card">
-          <div class="stat-top"><span>Messages</span><span class="stat-icon pink-bg">✉</span></div>
-          <strong>0</strong>
-          <small>Aucune donnée synchronisée</small>
-        </article>
-        <article class="stat-card">
-          <div class="stat-top"><span>Notifications</span><span class="stat-icon cyan-bg">♧</span></div>
-          <strong>0</strong>
-          <small>Aucune alerte reçue</small>
-        </article>
-      </div>
-
-      <div class="section-heading network-heading">
-        <div>
-          <span class="eyebrow">TES PLATEFORMES</span>
-          <h2>Mes réseaux sociaux</h2>
-        </div>
-        <a href="#reseaux" class="text-link">Tout afficher →</a>
-      </div>
-
-      <div class="networks-grid" id="networksGrid">
-        <article class="network-card instagram" data-name="instagram">
-          <div class="network-top"><span class="network-logo">◎</span><span class="status">Disponible</span></div>
-          <h3>Instagram</h3><p>Photos et vidéos</p>
-          <button class="network-button">Explorer <span>→</span></button>
-        </article>
-        <article class="network-card facebook" data-name="facebook">
-          <div class="network-top"><span class="network-logo">f</span><span class="status">Disponible</span></div>
-          <h3>Facebook</h3><p>Communauté et actualités</p>
-          <button class="network-button">Explorer <span>→</span></button>
-        </article>
-        <article class="network-card signal" data-name="signal">
-          <div class="network-top"><span class="network-logo">◉</span><span class="status">Disponible</span></div>
-          <h3>Signal</h3><p>Messagerie privée</p>
-          <button class="network-button">Explorer <span>→</span></button>
-        </article>
-        <article class="network-card telegram" data-name="telegram">
-          <div class="network-top"><span class="network-logo">➤</span><span class="status">Disponible</span></div>
-          <h3>Telegram</h3><p>Messages et communautés</p>
-          <button class="network-button">Explorer <span>→</span></button>
-        </article>
-        <article class="network-card discord" data-name="discord">
-          <div class="network-top"><span class="network-logo">◈</span><span class="status">Disponible</span></div>
-          <h3>Discord</h3><p>Serveurs et discussions</p>
-          <button class="network-button">Explorer <span>→</span></button>
-        </article>
-        <article class="network-card whatsapp" data-name="whatsapp">
-          <div class="network-top"><span class="network-logo">◉</span><span class="status">Disponible</span></div>
-          <h3>WhatsApp</h3><p>Messages et appels</p>
-          <button class="network-button">Explorer <span>→</span></button>
-        </article>
-        <article class="network-card treebal" data-name="treebal">
-          <div class="network-top"><span class="network-logo">♧</span><span class="status">À étudier</span></div>
-          <h3>Treebal</h3><p>Messagerie responsable</p>
-          <button class="network-button">Explorer <span>→</span></button>
-        </article>
-      </div>
-
-      <div class="bottom-grid">
-        <article class="content-panel">
-          <div class="panel-heading"><h2>Activité récente</h2><span class="live-label">APERÇU</span></div>
-          <div class="empty-state">
-            <span>✦</span>
-            <strong>Ton activité apparaîtra ici</strong>
-            <p>Les données seront affichées lorsque les intégrations seront configurées.</p>
+        <div class="top-actions">
+          <div class="search-box">
+            <span>⌕</span>
+            <input id="searchInput" type="search" placeholder="Rechercher...">
           </div>
-        </article>
-        <article class="content-panel">
-          <div class="panel-heading"><h2>État du projet</h2><span class="live-label">MULTISOCIAL</span></div>
-          <div class="project-status">
-            <div><span class="online-dot"></span> Interface web <strong>Prête</strong></div>
-            <div><span class="online-dot"></span> Navigation <strong>Prête</strong></div>
-            <div><span class="pending-dot"></span> Comptes utilisateurs <strong>En cours</strong></div>
-            <div><span class="pending-dot"></span> Intégrations <strong>À venir</strong></div>
+          <button class="icon-button" id="topNotifications" aria-label="Notifications">♧</button>
+          <button class="top-avatar" id="topAvatar">U</button>
+        </div>
+      </header>
+
+      <div class="content">
+
+        <!-- ACCUEIL -->
+        <section class="page-section active" id="home">
+          <div class="hero">
+            <div class="hero-content">
+              <span class="eyebrow">TON ESPACE SOCIAL</span>
+              <h2>Tous tes réseaux.<br><span>Un seul endroit.</span></h2>
+              <p>Bienvenue sur MultiSocial, ton tableau de bord pour organiser ton univers social.</p>
+              <button class="primary-button" data-go="networks">Explorer mes réseaux →</button>
+            </div>
+            <div class="hero-decoration">M</div>
           </div>
-        </article>
+
+          <div class="section-heading">
+            <div><h2>Vue d'ensemble</h2><p>Un aperçu de ton espace MultiSocial.</p></div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card"><span>Réseaux disponibles</span><strong>7</strong><small>À configurer</small></div>
+            <div class="stat-card"><span>Publications</span><strong>0</strong><small>En attente de connexion</small></div>
+            <div class="stat-card"><span>Messages</span><strong>0</strong><small>Aucun message synchronisé</small></div>
+            <div class="stat-card"><span>Notifications</span><strong>0</strong><small>Tout est calme</small></div>
+          </div>
+
+          <div class="section-heading">
+            <div><h2>Mes réseaux sociaux</h2><p>Retrouve tes plateformes préférées.</p></div>
+            <button class="text-button" data-go="networks">Voir tout →</button>
+          </div>
+          <div class="network-grid" id="networksGrid"></div>
+
+          <div class="bottom-grid">
+            <div class="panel">
+              <h3>Activité récente</h3>
+              <p class="muted">Ton activité apparaîtra ici lorsque les fonctionnalités seront connectées.</p>
+              <div class="empty-state">Aucune activité pour le moment.</div>
+            </div>
+            <div class="panel">
+              <h3>État du projet</h3>
+              <div class="status-line"><span class="status-dot"></span> Interface opérationnelle</div>
+              <p class="muted">Les connexions aux réseaux sociaux nécessitent leurs autorisations et API officielles.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- MESSAGERIE -->
+        <section class="page-section" id="messages">
+          <div class="page-intro"><h2>Messagerie</h2><p>Centralise progressivement tes conversations.</p></div>
+          <div class="panel empty-state">Aucune messagerie n'est encore connectée.</div>
+        </section>
+
+        <!-- RESEAUX -->
+        <section class="page-section" id="networks">
+          <div class="page-intro"><h2>Mes réseaux sociaux</h2><p>Découvre les plateformes disponibles.</p></div>
+          <div class="network-grid" id="allNetworks"></div>
+        </section>
+
+        <!-- PUBLICATIONS -->
+        <section class="page-section" id="posts">
+          <div class="page-intro"><h2>Publications</h2><p>Prépare et organise tes futures publications.</p></div>
+          <div class="panel">
+            <h3>Nouvelle publication</h3>
+            <textarea id="postText" placeholder="Écris ton idée de publication..."></textarea>
+            <button class="primary-button" id="savePost">Enregistrer le brouillon</button>
+            <p id="postFeedback" class="muted"></p>
+          </div>
+          <div class="panel"><h3>Mes brouillons</h3><div id="draftList" class="empty-state">Aucun brouillon enregistré.</div></div>
+        </section>
+
+        <!-- STATISTIQUES -->
+        <section class="page-section" id="stats">
+          <div class="page-intro"><h2>Statistiques</h2><p>Les données apparaîtront lorsque des réseaux seront connectés.</p></div>
+          <div class="panel empty-state">Aucune statistique disponible pour le moment.</div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section class="page-section" id="notifications">
+          <div class="page-intro"><h2>Notifications</h2><p>Retrouve ici les alertes de ton espace.</p></div>
+          <div class="panel empty-state">Tu n'as aucune notification.</div>
+        </section>
+
+        <!-- PARAMETRES -->
+        <section class="page-section" id="settings">
+          <div class="page-intro"><h2>Paramètres</h2><p>Gère les préférences de ton espace.</p></div>
+          <div class="panel">
+            <h3>Mon compte</h3>
+            <p id="settingsAccount" class="muted">Tu n'es pas connecté.</p>
+            <button class="primary-button" id="settingsAuth">Connexion / Inscription</button>
+          </div>
+          <div class="panel">
+            <h3>Apparence</h3>
+            <p class="muted">Thème actuel : Neon violet.</p>
+          </div>
+        </section>
+
       </div>
-    </section>
+    </main>
+  </div>
 
-    <section class="page-section" id="messagerie">
-      <div class="page-title"><span class="eyebrow">COMMUNICATION</span><h1>Messagerie</h1><p>Tes conversations réunies au même endroit.</p></div>
-      <div class="content-panel empty-page"><span>✉</span><h2>Ta messagerie arrive bientôt</h2><p>Les conversations apparaîtront ici après la mise en place des intégrations autorisées.</p></div>
-    </section>
-
-    <section class="page-section" id="reseaux">
-      <div class="page-title"><span class="eyebrow">PLATEFORMES</span><h1>Mes réseaux</h1><p>Retrouve les plateformes disponibles dans MultiSocial.</p></div>
-      <div class="networks-grid" id="allNetworks"></div>
-    </section>
-
-    <section class="page-section" id="publications">
-      <div class="page-title"><span class="eyebrow">CONTENU</span><h1>Publications</h1><p>Prépare et organise tes publications.</p></div>
-      <div class="content-panel empty-page"><span>▤</span><h2>Aucune publication</h2><p>Un espace de préparation des publications sera ajouté prochainement.</p></div>
-    </section>
-
-    <section class="page-section" id="statistiques">
-      <div class="page-title"><span class="eyebrow">ANALYSE</span><h1>Statistiques</h1><p>Découvre les statistiques de tes réseaux.</p></div>
-      <div class="content-panel empty-page"><span>▥</span><h2>Pas encore de statistiques</h2><p>Les statistiques réelles nécessiteront des connexions aux plateformes.</p></div>
-    </section>
-
-    <section class="page-section" id="notifications">
-      <div class="page-title"><span class="eyebrow">ACTUALITÉS</span><h1>Notifications</h1><p>Retrouve tes alertes centralisées.</p></div>
-      <div class="content-panel empty-page"><span>♧</span><h2>Tout est calme !</h2><p>Aucune notification synchronisée pour le moment.</p></div>
-    </section>
-
-    <section class="page-section" id="parametres">
-      <div class="page-title"><span class="eyebrow">PERSONNALISATION</span><h1>Paramètres</h1><p>Gère les préférences de ton espace.</p></div>
-      <div class="content-panel settings-panel">
-        <h2>Apparence</h2>
-        <p>Thème actuel : Neon Violet</p>
-        <div class="setting-row"><span>Interface sombre</span><span class="setting-active">Activée</span></div>
-        <div class="setting-row"><span>Version du site</span><strong>1.0.0</strong></div>
-        <div class="setting-row"><span>Projet</span><strong>MultiSocial</strong></div>
-      </div>
-    </section>
-
-    <footer>MultiSocial © 2026 · Créé avec passion <span>✦</span></footer>
-  </main>
-
-  <!-- FENÊTRE DE CONNEXION -->
-  <div id="authPanel" class="auth-overlay" hidden>
-    <div class="auth-card">
-      <button id="authClose" class="auth-close" type="button" aria-label="Fermer">✕</button>
-      <div class="brand-icon auth-logo">M</div>
+  <!-- FENETRE CONNEXION / INSCRIPTION -->
+  <div class="auth-panel" id="authPanel" hidden>
+    <div class="auth-box">
+      <button class="auth-close" id="authClose" aria-label="Fermer">×</button>
+      <div class="auth-logo">M</div>
       <h2>Bienvenue sur MultiSocial</h2>
-      <p>Connecte-toi ou crée ton compte.</p>
+      <p class="auth-description">Connecte-toi à ton espace social.</p>
 
-      <div class="auth-modes">
-        <button type="button" class="auth-mode active" data-mode="login">Connexion</button>
-        <button type="button" class="auth-mode" data-mode="signup">Inscription</button>
+      <div class="auth-tabs">
+        <button class="auth-mode active" data-mode="login">Connexion</button>
+        <button class="auth-mode" data-mode="signup">Inscription</button>
       </div>
 
       <form id="authForm">
         <label for="authEmail">Adresse e-mail</label>
-        <input id="authEmail" type="email" placeholder="ton@email.com" autocomplete="email" required>
+        <input id="authEmail" type="email" placeholder="exemple@email.com" required>
 
         <label for="authPassword">Mot de passe</label>
-        <input id="authPassword" type="password" minlength="6" placeholder="6 caractères minimum" autocomplete="current-password" required>
+        <input id="authPassword" type="password" placeholder="6 caractères minimum" minlength="6" required>
 
-        <button id="authSubmit" type="submit">Se connecter</button>
+        <button id="authSubmit" class="primary-button full-button" type="submit">Se connecter</button>
+        <p id="authFeedback" role="status"></p>
       </form>
 
-      <p id="authFeedback" class="auth-feedback" aria-live="polite"></p>
-      <button id="authLogout" type="button" hidden>Se déconnecter</button>
+      <button id="authLogout" class="secondary-button" hidden>Se déconnecter</button>
     </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-</body><!-- BOUTON CONNEXION -->
-<button id="authButton" class="auth-button">
-  Connexion
-</button>
-
-<!-- FENÊTRE CONNEXION / INSCRIPTION -->
-<div id="authPanel" class="auth-panel" hidden>
-  <div class="auth-box">
-    <button id="authClose" class="auth-close">×</button>
-
-    <h2>Bienvenue sur MultiSocial</h2>
-    <p>Connecte-toi ou crée ton compte.</p>
-
-    <div class="auth-tabs">
-      <button class="auth-mode active" data-mode="login">
-        Connexion
-      </button>
-      <button class="auth-mode" data-mode="signup">
-        Inscription
-      </button>
-    </div>
-
-    <form id="authForm">
-      <label for="authEmail">Adresse e-mail</label>
-      <input
-        id="authEmail"
-        type="email"
-        placeholder="exemple@email.com"
-        required
-      >
-
-      <label for="authPassword">Mot de passe</label>
-      <input
-        id="authPassword"
-        type="password"
-        placeholder="Ton mot de passe"
-        required
-        minlength="6"
-      >
-
-      <button id="authSubmit" type="submit">
-        Se connecter
-      </button>
-
-      <p id="authFeedback" role="status"></p>
-    </form>
-
-    <button id="authLogout" hidden>
-      Se déconnecter
-    </button>
-  </div>
-</div>
+</body>
 </html>
