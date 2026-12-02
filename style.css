@@ -899,3 +899,8 @@ textarea:focus, input:focus {
   color: #c9a5ff;
   margin-top: 15px;
 }
+.profile-network {
+  display: block;
+  text-decoration: none;
+  cursor: pointer;
+}
