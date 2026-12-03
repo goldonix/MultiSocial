@@ -254,6 +254,11 @@ async function updateProfile(user) {
   const profilePanel = $("#profilePanel");
 
   if (!connected) {
+     const dashboardUsername = $("#dashboardUsername");
+
+if (dashboardUsername) {
+  dashboardUsername.textContent = "Mon compte";
+}
     if (profileName) profileName.textContent = "Mon compte";
     if (profileStatus) profileStatus.textContent = "Non connecté";
     if (profileAvatar) profileAvatar.textContent = "U";
@@ -287,6 +292,11 @@ async function updateProfile(user) {
 
   const username = data?.username || user.email;
   if (profileName) profileName.textContent = username;
+   const dashboardUsername = $("#dashboardUsername");
+
+if (dashboardUsername) {
+  dashboardUsername.textContent = username;
+}
 
   const usernameInput = $("#profileUsername");
   const avatarInput = $("#profileAvatarUrl");
